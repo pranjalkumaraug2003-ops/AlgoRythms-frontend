@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { API_BASE_URL } from '../config';
 import Navbar from '../components/Navbar';
 import developerAvatar from '../assets/developer_avatar.png';
+import { getStoredJSON, getStoredUser } from '../utils/safeStorage';
 
 function About() {
   const handleLogout = () => {
@@ -10,19 +11,10 @@ function About() {
     window.location.href = '/login';
   };
 
-  const [userId] = React.useState(() => {
-    const userString = localStorage.getItem("currentUser");
-    return userString ? JSON.parse(userString).id : null;
-  });
+  const [userId] = React.useState(() => getStoredUser()?.id ?? null);
 
-  const [proSearchStatus, setProSearchStatus] = React.useState(() => {
-    const cached = localStorage.getItem("proSearchStatus");
-    return cached ? JSON.parse(cached) : null;
-  });
-  const [isAdmin, setIsAdmin] = React.useState(() => {
-    const cached = localStorage.getItem("proSearchStatus");
-    return cached ? JSON.parse(cached).is_admin || false : false;
-  });
+  const [proSearchStatus, setProSearchStatus] = React.useState(() => getStoredJSON("proSearchStatus"));
+  const [isAdmin, setIsAdmin] = React.useState(() => getStoredJSON("proSearchStatus")?.is_admin || false);
   const [timeUntilReset, setTimeUntilReset] = React.useState("");
 
   React.useEffect(() => {

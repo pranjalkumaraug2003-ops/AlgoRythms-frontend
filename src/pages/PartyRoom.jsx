@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, startTransition } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { API_BASE_URL, PARTY_API_URL, PARTY_WS_URL } from '../config';
+import { getStoredUser } from '../utils/safeStorage';
 
 function Toast({ toasts, removeToast }) {
   return (
@@ -112,9 +113,8 @@ function PartyRoom() {
     didConnectRef.current = true;
     let ignore = false;
 
-    const userStr = localStorage.getItem('currentUser');
-    if (!userStr) { navigate('/login'); return; }
-    const user = JSON.parse(userStr);
+    const user = getStoredUser();
+    if (!user) { navigate('/login'); return; }
     setCurrentUser(user);
     userRef.current = user;
 

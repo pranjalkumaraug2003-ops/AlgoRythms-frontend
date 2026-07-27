@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../config';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { getStoredUser } from '../utils/safeStorage';
 
 function SpotifyCallback() {
   const [searchParams] = useSearchParams();
@@ -22,13 +23,11 @@ function SpotifyCallback() {
       return;
     }
 
-    const userStr = localStorage.getItem('currentUser');
-    if (!userStr) {
+    const user = getStoredUser();
+    if (!user) {
       navigate('/login');
       return;
     }
-
-    const user = JSON.parse(userStr);
 
     setStatus("Exchanging tokens...");
 

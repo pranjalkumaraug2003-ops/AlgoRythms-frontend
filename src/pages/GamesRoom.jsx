@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { getStoredUser } from '../utils/safeStorage';
 
 function GamesRoom() {
   const { roomCode } = useParams();
@@ -7,12 +8,12 @@ function GamesRoom() {
   const [currentUser, setCurrentUser] = useState(null);
 
   useEffect(() => {
-    const userStr = localStorage.getItem('currentUser');
-    if (!userStr) {
+    const user = getStoredUser();
+    if (!user) {
       navigate('/login');
       return;
     }
-    setCurrentUser(JSON.parse(userStr));
+    setCurrentUser(user);
   }, [navigate]);
 
   const games = [

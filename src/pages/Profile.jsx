@@ -2,14 +2,12 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
 import Navbar from "../components/Navbar";
+import { getStoredJSON, getStoredUser } from "../utils/safeStorage";
 
 function Profile() {
   const navigate = useNavigate();
 
-  const [userId, setUserId] = useState(() => {
-    const userString = localStorage.getItem("currentUser");
-    return userString ? JSON.parse(userString).id : null;
-  });
+  const [userId, setUserId] = useState(() => getStoredUser()?.id ?? null);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -35,14 +33,8 @@ function Profile() {
   const [showDeletePassword, setShowDeletePassword] = useState(false);
 
   // Pro status state for Navbar (initialized from cache for instant display)
-  const [proSearchStatus, setProSearchStatus] = useState(() => {
-    const cached = localStorage.getItem("proSearchStatus");
-    return cached ? JSON.parse(cached) : null;
-  });
-  const [isAdmin, setIsAdmin] = useState(() => {
-    const cached = localStorage.getItem("proSearchStatus");
-    return cached ? JSON.parse(cached).is_admin || false : false;
-  });
+  const [proSearchStatus, setProSearchStatus] = useState(() => getStoredJSON("proSearchStatus"));
+  const [isAdmin, setIsAdmin] = useState(() => getStoredJSON("proSearchStatus")?.is_admin || false);
   const [timeUntilReset, setTimeUntilReset] = useState("");
 
   useEffect(() => {
@@ -193,9 +185,11 @@ function Profile() {
 
       setFormData((prev) => ({ ...prev, password: "", confirmPassword: "" }));
 
-      const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-      currentUser.fullName = formData.fullName;
-      localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      const currentUser = getStoredUser();
+      if (currentUser) {
+        currentUser.fullName = formData.fullName;
+        localStorage.setItem("currentUser", JSON.stringify(currentUser));
+      }
     } catch (err) {
       setMessage({ type: "error", text: err.message });
     } finally {
