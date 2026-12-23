@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 
 import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL, PARTY_API_URL } from "../config";
+import { authFetch } from "../utils/authFetch";
 import Navbar from "../components/Navbar";
 
 import SearchForm from "../components/SearchForm";
@@ -103,8 +104,8 @@ function Main() {
     if (!userId) return;
     try {
       const [statusRes, playlistRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`),
-        fetch(`${API_BASE_URL}/user/stats?userId=${userId}`),
+        authFetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`),
+        authFetch(`${API_BASE_URL}/user/stats?userId=${userId}`),
       ]);
       if (statusRes.ok) {
         const data = await statusRes.json();
@@ -215,7 +216,7 @@ function Main() {
   const fetchProSearchStatus = useCallback(async () => {
     if (!userId) return;
     try {
-      const response = await fetch(
+      const response = await authFetch(
         `${API_BASE_URL}/pro-search/status?userId=${userId}`,
       );
 
@@ -272,7 +273,7 @@ function Main() {
   const handlePlaylistRefresh = useCallback(async () => {
     if (!userId) return;
     try {
-      const res = await fetch(`${API_BASE_URL}/user/stats?userId=${userId}`);
+      const res = await authFetch(`${API_BASE_URL}/user/stats?userId=${userId}`);
       if (res.ok) {
         const data = await res.json();
         setLikedSongs(data.liked_songs || []);
@@ -297,7 +298,7 @@ function Main() {
       const endpoint = `${API_BASE_URL}/mood-search`;
       const body = { mood: query, userId, proEnabled: false }; // Always use Gemini
 
-      const response = await fetch(endpoint, {
+      const response = await authFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -352,7 +353,7 @@ function Main() {
         const endpoint = `${API_BASE_URL}/recommend`;
         const body = { query, searchType, userId };
 
-        const response = await fetch(endpoint, {
+        const response = await authFetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -401,7 +402,7 @@ function Main() {
         const endpoint = `${API_BASE_URL}/pro-search`;
         const body = { query, searchType, userId };
 
-        const response = await fetch(endpoint, {
+        const response = await authFetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
@@ -581,7 +582,7 @@ function Main() {
 
   const handleFeedback = async (songName, feedback) => {
     try {
-      await fetch(`${API_BASE_URL}/feedback`, {
+      await authFetch(`${API_BASE_URL}/feedback`, {
         method: "POST",
 
         headers: { "Content-Type": "application/json" },

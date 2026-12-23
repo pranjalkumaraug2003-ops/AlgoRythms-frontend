@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../config";
 import Navbar from "../components/Navbar";
 import { getStoredJSON, getStoredUser } from "../utils/safeStorage";
+import { authFetch } from "../utils/authFetch";
 
 function Profile() {
   const navigate = useNavigate();
@@ -45,7 +46,7 @@ function Profile() {
 
     async function fetchProfile() {
       try {
-        const response = await fetch(
+        const response = await authFetch(
           `${API_BASE_URL}/user/profile?userId=${userId}`,
         );
         const data = await response.json();
@@ -78,7 +79,7 @@ function Profile() {
 
     const fetchStatus = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`);
+        const response = await authFetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`);
         const data = await response.json();
         setProSearchStatus(data);
         setIsAdmin(data.is_admin || false);
@@ -166,7 +167,7 @@ function Profile() {
         password: formData.password || undefined,
       };
 
-      const response = await fetch(`${API_BASE_URL}/user/profile`, {
+      const response = await authFetch(`${API_BASE_URL}/user/profile`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -207,11 +208,11 @@ function Profile() {
     setDeleteError(null);
 
     try {
-      const response = await fetch(`${API_BASE_URL}/user/profile`, {
+      const response = await authFetch(`${API_BASE_URL}/user/profile`, {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, password: deletePassword }),
-      });
+      }, { logoutOn401: false }); // 401 here can also mean a wrong password
 
       const data = await response.json();
 

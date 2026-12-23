@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SpotifyIconPNG } from "./IconLoader.jsx";
 import { API_BASE_URL } from "../config";
+import { authFetch } from "../utils/authFetch";
 
 function HeartIcon() {
   return (
@@ -278,7 +279,7 @@ function UserPlaylists({ userId, refreshTrigger, initialLikedSongs, initialDisli
       return;
     }
     try {
-      const res = await fetch(
+      const res = await authFetch(
         `${API_BASE_URL}/user/stats?userId=${userId}`,
       );
       if (!res.ok) return;
@@ -304,7 +305,7 @@ function UserPlaylists({ userId, refreshTrigger, initialLikedSongs, initialDisli
     setRemoving((prev) => new Set(prev).add(songName));
 
     try {
-      const res = await fetch(`${API_BASE_URL}/user/playlist/remove`, {
+      const res = await authFetch(`${API_BASE_URL}/user/playlist/remove`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, songName, playlistType }),

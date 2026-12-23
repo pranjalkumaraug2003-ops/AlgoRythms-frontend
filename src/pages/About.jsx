@@ -4,6 +4,7 @@ import { API_BASE_URL } from '../config';
 import Navbar from '../components/Navbar';
 import developerAvatar from '../assets/developer_avatar.png';
 import { getStoredJSON, getStoredUser } from '../utils/safeStorage';
+import { authFetch } from '../utils/authFetch';
 
 function About() {
   const handleLogout = () => {
@@ -22,7 +23,7 @@ function About() {
 
     const fetchStatus = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`);
+        const response = await authFetch(`${API_BASE_URL}/pro-search/status?userId=${userId}`);
         const data = await response.json();
         setProSearchStatus(data);
         setIsAdmin(data.is_admin || false);
